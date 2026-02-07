@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Grace Adventure</title>
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: monospace;
+}
+
+/* 📱 CONTENEDOR */
+#phone {
+  width: 390px;
+  height: 844px;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* 🌿 MAPA */
+#game {
+  flex: 1;
+  position: relative;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      #6bcf6b 0px,
+      #6bcf6b 32px,
+      #5ab85a 32px,
+      #5ab85a 64px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      #6bcf6b 0px,
+      #6bcf6b 32px,
+      #5ab85a 32px,
+      #5ab85a 64px
+    );
+}
+
+/* 🏠 CASA */
+.house {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  background: #8b4513;
+  top: 120px;
+  left: 100px;
+  border: 4px solid #5c2e0e;
+}
+
+/* 👩 GRACE */
+#player {
+  width: 40px;
+  height: 40px;
+  background: #f472b6;
+  border-radius: 8px;
+  position: absolute;
+  left: 175px;
+  top: 360px;
+}
+
+/* 🎮 CONTROLES */
+#controls {
+  height: 220px;
+  background: #020617;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#dpad {
+  width: 140px;
+  height: 140px;
+  position: relative;
+}
+
+.btn {
+  width: 48px;
+  height: 48px;
+  background: #38bdf8;
+  border-radius: 12px;
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 20px;
+  font-weight: bold;
+  user-select: none;
+}
+
+.btn:active {
+  background: #0ea5e9;
+  transform: scale(0.95);
+}
+
+.up { top: 0; left: 46px; }
+.down { bottom: 0; left: 46px; }
+.left { left: 0; top: 46px; }
+.right { right: 0; top: 46px; }
+
+/* 💘 OVERLAY */
+#overlay {
+  position: absolute;
+  inset: 0;
+  background: black;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  z-index: 10;
+  text-align: center;
+  overflow: hidden;
+}
+
+.heart {
+  font-size: 80px;
+  color: hotpink;
+}
+
+.choice-btn {
+  margin: 10px;
+  padding: 12px 24px;
+  font-size: 20px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+}
+
+.flash {
+  animation: flash 0.5s infinite alternate;
+}
+
+@keyframes flash {
+  from { opacity: 1; }
+  to { opacity: 0.3; }
+}
+
+/* 💗 CORAZONES FLOTANTES */
+.floating-heart {
+  position: absolute;
+  bottom: -40px;
+  font-size: 30px;
+  animation: floatUp 4s linear forwards;
+  opacity: 0.8;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-900px) scale(1.5);
+    opacity: 0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="phone">
+
+  <div id="game">
+    <div class="house"></div>
+    <div id="player"></div>
+  </div>
+
+  <div id="controls">
+    <div id="dpad">
+      <div class="btn up">▲</div>
+      <div class="btn down">▼</div>
+      <div class="btn left">◀</div>
+      <div class="btn right">▶</div>
+    </div>
+  </div>
+
+  <!-- 💘 EVENTO -->
+  <div id="overlay"></div>
+
+</div>
+
+<script>
+const player = document.getElementById("player");
+const overlay = document.getElementById("overlay");
+const house = document.querySelector(".house");
+
+let x = 175;
+let y = 360;
+const speed = 6;
+let eventTriggered = false;
+
+function move(dx, dy) {
+  x += dx;
+  y += dy;
+
+  x = Math.max(0, Math.min(350, x));
+  y = Math.max(0, Math.min(560, y));
+
+  player.style.left = x + "px";
+  player.style.top = y + "px";
+
+  checkHouse();
+}
+
+function checkHouse() {
+  const p = player.getBoundingClientRect();
+  const h = house.getBoundingClientRect();
+
+  if (!eventTriggered &&
+      p.left < h.right &&
+      p.right > h.left &&
+      p.top < h.bottom &&
+      p.bottom > h.top) {
+    eventTriggered = true;
+    showValentine();
+  }
+}
+
+function showValentine() {
+  overlay.style.display = "flex";
+  overlay.innerHTML = `
+    <div class="heart">💗</div>
+    <h2>Will you be my Valentine?</h2>
+    <div>
+      <button class="choice-btn">YES</button>
+      <button class="choice-btn">NO</button>
+    </div>
+  `;
+
+  document.querySelectorAll(".choice-btn").forEach(btn =>
+    btn.onclick = showniggafuckyou
+  );
+}
+
+function showniggafuckyou() {
+  overlay.innerHTML = `<h1>NIGGA FUCK YOU</h1>`;
+  setTimeout(showLove, 2000);
+}
+
+function showLove() {
+  overlay.innerHTML = `<h1 class="flash">TE AMOOO</h1>`;
+  startHearts();
+}
+
+function startHearts() {
+  setInterval(() => {
+    const heart = document.createElement("div");
+    heart.className = "floating-heart";
+    heart.innerText = "💗";
+    heart.style.left = Math.random() * 360 + "px";
+    overlay.appendChild(heart);
+
+    setTimeout(() => heart.remove(), 4000);
+  }, 300);
+}
+
+document.querySelector(".up").onclick = () => move(0, -speed);
+document.querySelector(".down").onclick = () => move(0, speed);
+document.querySelector(".left").onclick = () => move(-speed, 0);
+document.querySelector(".right").onclick = () => move(speed, 0);
+</script>
+
+</body>
+</html>
